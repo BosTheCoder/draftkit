@@ -1,0 +1,15 @@
+"""draftkit — one LLM call, a spread of typed draft replies.
+
+The package owns what is invariant about that job: the JSON contract, the type
+vocabulary rendering, the demand for genuinely different options, best-fit-first
+ordering, and prompt-cache placement. The caller owns the domain: framing, the
+vocabulary itself, hard rules, and the user's voice.
+"""
+
+from .client import OpenRouterClient, OpenRouterError, OpenRouterMessage
+
+__all__ = [
+    "OpenRouterClient",
+    "OpenRouterError",
+    "OpenRouterMessage",
+]

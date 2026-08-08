@@ -1,0 +1,20 @@
+[project]
+name = "draftkit"
+version = "0.1.0"
+description = "Turn a conversation transcript into a spread of typed, send-ready draft replies via one LLM call."
+requires-python = ">=3.11"
+dependencies = ["requests"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["draftkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
