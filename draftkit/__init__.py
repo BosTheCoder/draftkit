@@ -8,11 +8,14 @@ vocabulary itself, hard rules, and the user's voice.
 
 from .client import OpenRouterClient, OpenRouterError, OpenRouterMessage
 from .parsing import Draft, parse_drafts
+from .prompting import build_options_prompt, build_refine_prompt
 
 __all__ = [
     "Draft",
     "OpenRouterClient",
     "OpenRouterError",
     "OpenRouterMessage",
+    "build_options_prompt",
+    "build_refine_prompt",
     "parse_drafts",
 ]
