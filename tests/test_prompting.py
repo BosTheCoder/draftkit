@@ -98,3 +98,27 @@ def test_refine_prompt_caches_only_when_there_is_a_stable_prefix():
 
 def test_refine_demands_only_the_text_back():
     assert "ONLY" in build_refine_prompt("Hi.", "shorter")[0].content
+
+
+def test_output_rules_are_in_the_system_message():
+    """Every draft must have no preamble, no labels inside the text, and no emoji
+    unless the thread already uses them — this prevents the model from emitting
+    'Option 1:' style labels into text a user is about to send."""
+    system = build()[0].content
+    assert "no preamble" in system
+    assert "no labels inside the text" in system
+
+
+def test_recency_includes_the_light_nod_clause():
+    """a light nod is plenty if it still matters — this prevents over-verbose
+    replies to older threads with just a gap marker."""
+    system = build()[0].content
+    assert "a light nod is plenty if it still matters" in system
+
+
+def test_variety_includes_the_concrete_spread_guidance():
+    """a brief version, a warmer version, and one that also asks a question is
+    a good default spread — this gives the model a concrete anchor for what
+    'different in substance' means."""
+    system = build()[0].content
+    assert "a brief version, a warmer version, and one that also asks a question" in system

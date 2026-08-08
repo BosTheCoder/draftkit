@@ -13,6 +13,11 @@ from __future__ import annotations
 
 from .client import OpenRouterMessage
 
+_OUTPUT_RULES = (
+    "Every draft must have no preamble, no labels inside the text, and no emoji "
+    "unless the thread already uses them."
+)
+
 _CONTRACT = (
     "Return ONLY a JSON array (no markdown fence, no prose) of objects with keys "
     '"type" and "text". Use only these types:\n'
@@ -32,16 +37,17 @@ _VARIETY = (
     "instead.\n\n"
     "NEVER pad with near-identical or irrelevant replies. But DO reach for the "
     "requested count by offering real alternatives the user would actually weigh "
-    "up. Only fall short of the count if you truly cannot write another distinct, "
-    "useful, on-topic reply."
+    "up — a brief version, a warmer version, and one that also asks a question is "
+    "a good default spread. Only fall short of the count if you truly cannot write "
+    "another distinct, useful, on-topic reply."
 )
 
 _RECENCY = (
     "WEIGHT RECENCY. Messages are in time order and a line like '[2 weeks later]' "
     "marks a big gap. Focus your reply on the most RECENT message(s). If an older "
     "cluster sits before a large gap, treat it as likely stale — don't force a "
-    "point-by-point reply to it. The fresh message is usually the one the user "
-    "actually wants to answer."
+    "point-by-point reply to it; a light nod is plenty if it still matters. The "
+    "fresh message is usually the one the user actually wants to answer."
 )
 
 _STYLE_PREFIX = "Here is how the user writes — match this voice exactly:\n"
@@ -77,6 +83,7 @@ def build_options_prompt(
         part
         for part in (
             framing.strip(),
+            _OUTPUT_RULES,
             _RECENCY,
             _CONTRACT + "\n".join(f'- "{k}": {v}' for k, v in types.items()),
             _VARIETY,
