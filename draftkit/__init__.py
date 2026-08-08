@@ -7,9 +7,12 @@ vocabulary itself, hard rules, and the user's voice.
 """
 
 from .client import OpenRouterClient, OpenRouterError, OpenRouterMessage
+from .parsing import Draft, parse_drafts
 
 __all__ = [
+    "Draft",
     "OpenRouterClient",
     "OpenRouterError",
     "OpenRouterMessage",
+    "parse_drafts",
 ]
