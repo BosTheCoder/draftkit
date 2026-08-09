@@ -114,12 +114,21 @@ def build_options_prompt(
 
 
 def build_refine_prompt(
-    text: str, instruction: str, *, framing: str = "", style: str = ""
+    text: str, instruction: str, *, framing: str = "", style: str = "", rules: str = ""
 ) -> list[OpenRouterMessage]:
-    """Messages for one refine call: rewrite `text` per `instruction`."""
+    """Messages for one refine call: rewrite `text` per `instruction`.
+
+    ``rules`` gets the same `_RULES_PREFIX` treatment as in
+    `build_options_prompt`, and for the same reason: a rewrite is finished text
+    the user sends, so whatever bound the first draft has to bind this too. An
+    instruction like "warmer" is precisely the one that reaches for a banned
+    construction.
+    """
     system = _REFINE_SYSTEM
     if framing.strip():
         system = f"{framing.strip()}\n\n{system}"
+    if rules.strip():
+        system = f"{system}\n\n{_RULES_PREFIX}{rules.strip()}"
     if style.strip():
         system = f"{system}\n\n{_STYLE_PREFIX}{style.strip()}"
     return [

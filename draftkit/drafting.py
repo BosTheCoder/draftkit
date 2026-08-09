@@ -48,8 +48,22 @@ def draft_options(
 
 
 def refine(
-    orc, model: str, text: str, instruction: str, *, framing: str = "", style: str = ""
+    orc,
+    model: str,
+    text: str,
+    instruction: str,
+    *,
+    framing: str = "",
+    style: str = "",
+    rules: str = "",
 ) -> str:
-    """One OpenRouter call -> `text` rewritten per `instruction`."""
-    messages = build_refine_prompt(text, instruction, framing=framing, style=style)
+    """One OpenRouter call -> `text` rewritten per `instruction`.
+
+    `rules` are the caller's hard constraints, the same ones `draft_options`
+    takes. Pass them here too: a rewrite is send-ready text, so a rule the first
+    draft had to obey is not one the rewrite may break.
+    """
+    messages = build_refine_prompt(
+        text, instruction, framing=framing, style=style, rules=rules
+    )
     return orc.create_chat_completion(model, messages).strip()

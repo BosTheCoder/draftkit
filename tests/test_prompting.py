@@ -2,6 +2,7 @@
 contract is stated, the caller's vocabulary is rendered into it, and the cache
 breakpoint lands on the stable prefix rather than the transcript."""
 from draftkit import build_options_prompt, build_refine_prompt
+from draftkit.prompting import _RULES_PREFIX
 
 TYPES = {"book_call": "Move to scheduling.", "ask_comp": "Ask for the range."}
 
@@ -98,6 +99,27 @@ def test_refine_prompt_caches_only_when_there_is_a_stable_prefix():
 
 def test_refine_demands_only_the_text_back():
     assert "ONLY" in build_refine_prompt("Hi.", "shorter")[0].content
+
+
+def test_refine_carries_hard_rules():
+    """A rewrite is finished text a user sends, so the constraints that bound
+    the first draft have to bind the rewrite too. 'warmer' is exactly the
+    instruction that invites a banned em-dash back in."""
+    system = build_refine_prompt("Hi.", "warmer", rules="Never use an em-dash.")[0].content
+    assert _RULES_PREFIX in system
+    assert "Never use an em-dash." in system
+
+
+def test_refine_rules_are_in_the_system_message_not_the_user_one():
+    msgs = build_refine_prompt("Hi.", "warmer", rules="Never use an em-dash.")
+    assert "Never use an em-dash." not in msgs[1].content
+
+
+def test_refine_empty_optional_arguments_add_nothing():
+    plain = build_refine_prompt("Hi.", "shorter")
+    blanks = build_refine_prompt("Hi.", "shorter", framing="", style="  ", rules="   ")
+    assert plain[0].content == blanks[0].content
+    assert plain[1].content == blanks[1].content
 
 
 def test_output_rules_are_in_the_system_message():

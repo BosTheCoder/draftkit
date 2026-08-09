@@ -82,3 +82,12 @@ def test_refine_sends_instruction_and_draft():
     refine(orc, "m", "A long draft.", "make it warmer")
     user = orc.calls[0][1][1].content
     assert "make it warmer" in user and "A long draft." in user
+
+
+def test_refine_carries_the_callers_hard_rules():
+    """`draft_options` takes `rules` and `refine` did not, so a rewrite could
+    legitimately hand back what the first draft was forbidden to write."""
+    orc = FakeClient("out")
+    refine(orc, "m", "A long draft.", "make it warmer", rules="Never use an em-dash.")
+    system = orc.calls[0][1][0].content
+    assert "Never use an em-dash." in system
