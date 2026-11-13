@@ -69,3 +69,27 @@ def test_it_returns_the_stripped_message_content(monkeypatch):
         "m", [OpenRouterMessage(role="user", content="hi")]
     )
     assert out == "hi"
+
+
+def test_an_effort_suffix_becomes_openrouter_reasoning(monkeypatch):
+    """`model@effort` is how callers pick reasoning effort; sending the suffix
+    as part of the model id would be a 400, dropping it silently runs the
+    model at whatever default the provider picks."""
+    from draftkit import client as client_mod
+
+    sent = []
+
+    class Resp:
+        status_code = 200
+
+        def json(self):
+            return {"choices": [{"message": {"content": "ok"}}]}
+
+    monkeypatch.setattr(client_mod.requests, "post", lambda *a, **kw: sent.append(kw["json"]) or Resp())
+    c = client_mod.OpenRouterClient("k")
+    c.create_chat_completion("google/gemini-4-hydrogen@high", [OpenRouterMessage(role="user", content="hi")])
+    c.create_chat_completion("anthropic/claude-haiku-5.5", [OpenRouterMessage(role="user", content="hi")])
+    assert sent[0]["model"] == "google/gemini-4-hydrogen"
+    assert sent[0]["reasoning"] == {"effort": "high"}
+    assert sent[1]["model"] == "anthropic/claude-haiku-5.5"
+    assert "reasoning" not in sent[1]

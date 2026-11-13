@@ -49,10 +49,18 @@ class OpenRouterClient:
         self._api_key = api_key
 
     def create_chat_completion(self, model: str, messages: Iterable[OpenRouterMessage]) -> str:
-        payload = {
+        """``model`` may carry a reasoning effort: ``"google/gemini-4-hydrogen@high"``.
+        Anything after ``@`` goes to OpenRouter as ``reasoning.effort`` (none,
+        minimal, low, medium, high, xhigh, max), so every caller and every model
+        env var can pick an effort without a new parameter. No ``@`` = the
+        model's default."""
+        model, _, effort = model.partition("@")
+        payload: dict[str, Any] = {
             "model": model,
             "messages": [m.to_payload() for m in messages],
         }
+        if effort:
+            payload["reasoning"] = {"effort": effort}
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
